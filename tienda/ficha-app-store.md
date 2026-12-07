@@ -37,8 +37,9 @@ Usa la misma "Descripción completa" de `ficha-play-store.md`.
 
 | Campo | Valor |
 |---|---|
-| URL de soporte | Una página con tu correo de contacto (puede ser la misma del aviso de privacidad) |
-| URL de política de privacidad | La URL pública de `privacidad.md` |
+| URL de soporte | https://vidaquest.alfilia.tech/soporte.html |
+| URL de política de privacidad | https://vidaquest.alfilia.tech/privacidad.html |
+| URL de marketing (opcional) | https://vidaquest.alfilia.tech |
 
 ## Capturas de pantalla
 

@@ -67,7 +67,9 @@ Pequeños pasos todos los días hacen grandes cambios. ¡Empieza hoy tu aventura
 
 ## Política de privacidad
 
-URL pública del archivo `tienda/privacidad.md` (ver LEEME, sección "Publicar en Play Store").
+https://vidaquest.alfilia.tech/privacidad.html
+
+Sitio web de la app: https://vidaquest.alfilia.tech · Soporte: https://vidaquest.alfilia.tech/soporte.html
 
 ## Seguridad de los datos (Data safety)
 

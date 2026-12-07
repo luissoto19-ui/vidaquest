@@ -63,6 +63,18 @@ npx eas-cli submit -p ios                          # la sube a App Store Connect
 Al publicar una versión nueva, la versión interna (`versionCode`) sube sola. Si cambias algo grande,
 también sube `version` en `app.json` (por ejemplo de 1.0.0 a 1.1.0).
 
+## Página web (https://vidaquest.alfilia.tech)
+
+Los archivos están en la carpeta `web/` y viven en el VPS (el mismo de Alfilia) en `/var/www/vidaquest`.
+Caddy pone el candado HTTPS solo. Para subir cambios de la página:
+
+```powershell
+scp web/* alfilia-vps:/var/www/vidaquest/
+```
+
+La app de ajedrez no se toca: VidaQuest tiene su propio bloque al final de `/etc/caddy/Caddyfile`
+(hay un respaldo en `/etc/caddy/Caddyfile.antes-vidaquest`).
+
 ## Dónde cambiar cada cosa
 
 | Quiero cambiar…                     | Archivo                          |

@@ -1,0 +1,119 @@
+/* Estilos de la página web de VidaQuest (mismos colores que la app). */
+:root {
+  --fondo: #f4f1ff;
+  --tarjeta: #ffffff;
+  --primario: #6c4cf1;
+  --primario-claro: #e7e0ff;
+  --texto: #2b2541;
+  --texto-suave: #6b6585;
+  --borde: #e4def7;
+  --salud: #2ecc71;
+  --amor: #ff5c8a;
+  --dinero: #f5b700;
+  --inteligencia: #3d8bff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.6;
+}
+
+a { color: var(--primario); }
+
+.contenedor { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+/* Barra de arriba */
+.barra {
+  background: var(--tarjeta);
+  border-bottom: 1px solid var(--borde);
+}
+.barra .contenedor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.marca img { width: 34px; height: 34px; border-radius: 9px; }
+.menu { display: flex; gap: 16px; font-weight: 600; font-size: 15px; }
+.menu a { text-decoration: none; color: var(--texto-suave); }
+.menu a:hover, .menu a[aria-current="page"] { color: var(--primario); }
+
+/* Portada */
+.portada {
+  background: linear-gradient(135deg, #8a6cff, #5233d6);
+  color: #fff;
+  text-align: center;
+  padding: 56px 0 64px;
+}
+.portada img { width: 104px; height: 104px; border-radius: 26px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
+.portada h1 { font-size: clamp(32px, 7vw, 46px); margin: 18px 0 6px; }
+.portada p { font-size: 19px; margin: 0 auto; max-width: 520px; opacity: 0.92; }
+.pronto {
+  display: inline-block;
+  margin-top: 26px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 700;
+}
+
+/* Secciones */
+main { padding: 40px 0 56px; }
+h2 { font-size: 26px; margin: 40px 0 12px; }
+h3 { font-size: 19px; margin: 26px 0 6px; }
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: 18px;
+}
+.tarjeta .emoji { font-size: 30px; }
+.tarjeta h3 { margin: 8px 0 4px; }
+.tarjeta p { margin: 0; color: var(--texto-suave); font-size: 15px; }
+
+.barra-color { height: 6px; border-radius: 999px; margin-top: 12px; }
+
+.documento .tarjeta { padding: 24px; }
+.documento p, .documento li { color: var(--texto); }
+.fecha { color: var(--texto-suave); font-size: 14px; }
+
+.contacto {
+  background: var(--primario-claro);
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 24px;
+  font-size: 17px;
+}
+
+footer {
+  border-top: 1px solid var(--borde);
+  background: var(--tarjeta);
+  padding: 22px 0;
+  color: var(--texto-suave);
+  font-size: 14px;
+  text-align: center;
+}
+footer a { margin: 0 8px; }
