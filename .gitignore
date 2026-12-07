@@ -3,3 +3,4 @@ node_modules/
 dist/
 web-build/
 *.log
+tienda/qr-expo-go.png

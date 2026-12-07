@@ -43,6 +43,12 @@
     "web": {
       "bundler": "metro",
       "favicon": "./assets/icon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fcb4b939-b3c9-4073-a587-608d77fbf723"
+      }
+    },
+    "owner": "angelches1520s-team"
   }
 }
