@@ -9,6 +9,7 @@ export const CATEGORIAS = {
   pantalon: { nombre: 'Pantalón', emoji: '👖' },
   zapatos: { nombre: 'Zapatos', emoji: '👟' },
   accesorio: { nombre: 'Accesorio', emoji: '🕶️' },
+  fondo: { nombre: 'Fondo', emoji: '🏞️' },
 };
 
 export const ITEMS = [
@@ -76,6 +77,14 @@ export const ITEMS = [
   { id: 'acc_collar', categoria: 'accesorio', nombre: 'Collar de corazón', estilo: 'collar', color: '#F5B700', precio: 0, logro: 'corazon' },
   { id: 'acc_corona', categoria: 'accesorio', nombre: 'Corona', estilo: 'corona', color: '#F5B700', precio: 0, logro: 'racha_7' },
   { id: 'acc_capa', categoria: 'accesorio', nombre: 'Capa de héroe', estilo: 'capa', color: '#C0392B', precio: 0, logro: 'imparable' },
+
+  // Fondos (escenarios) detrás del personaje. Se dibujan en src/components/Escenario.js
+  { id: 'fondo_lila', categoria: 'fondo', nombre: 'Lila', estilo: 'lila', precio: 0 },
+  { id: 'fondo_cuarto', categoria: 'fondo', nombre: 'Mi cuarto', estilo: 'cuarto', precio: 80 },
+  { id: 'fondo_parque', categoria: 'fondo', nombre: 'Parque', estilo: 'parque', precio: 120 },
+  { id: 'fondo_playa', categoria: 'fondo', nombre: 'Playa', estilo: 'playa', precio: 150 },
+  { id: 'fondo_ciudad', categoria: 'fondo', nombre: 'Ciudad de noche', estilo: 'ciudad', precio: 200 },
+  { id: 'fondo_espacio', categoria: 'fondo', nombre: 'Espacio', estilo: 'espacio', precio: 0, logro: 'equilibrio' },
 ];
 
 export const ITEMS_POR_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

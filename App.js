@@ -7,6 +7,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ProveedorJuego, useJuego } from './src/estado/JuegoContext';
 import Aviso from './src/components/Aviso';
 import Confeti from './src/components/Confeti';
+import Celebracion from './src/components/Celebracion';
 import Bienvenida from './src/screens/Bienvenida';
 import Inicio from './src/screens/Inicio';
 import Misiones from './src/screens/Misiones';
@@ -55,6 +56,7 @@ function Juego() {
         })}
       </View>
       <Confeti disparo={confeti} />
+      <Celebracion />
     </View>
   );
 }

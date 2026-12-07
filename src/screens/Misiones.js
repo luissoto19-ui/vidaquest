@@ -1,16 +1,60 @@
 // Misiones del día y de la semana. Al completarlas suben tus barras y ganas monedas y XP.
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { BarraProgreso, Boton, Chip, Tarjeta, Titulo, Subtitulo } from '../components/UI';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
+import { BarraProgreso, Boton, Chip, Presionable, Tarjeta, Titulo, Subtitulo } from '../components/UI';
 import { esParaTi, MISIONES_POR_ID, RECOMPENSAS } from '../data/misiones';
 import { MAX_PROPIAS, useJuego } from '../estado/JuegoContext';
 import { AREAS, COLORES, LISTA_AREAS } from '../tema';
+import { vibrarExito } from '../utils/vibrar';
+
+// "+6 Salud +10 🪙" que sube flotando y se desvanece al completar una misión.
+// Es una animación CSS de Reanimated: corre sola en el hilo de la interfaz.
+const SUBIR_Y_DESVANECER = {
+  from: { opacity: 1, transform: [{ translateY: 0 }, { scale: 0.95 }] },
+  '20%': { opacity: 1, transform: [{ translateY: -6 }, { scale: 1 }] },
+  to: { opacity: 0, transform: [{ translateY: -34 }, { scale: 1 }] },
+};
+// Si la persona pidió "reducir movimiento", solo aparece y se desvanece, sin moverse.
+const SOLO_DESVANECER = { from: { opacity: 1 }, to: { opacity: 0 } };
+
+function RecompensaFlotante({ texto, color }) {
+  const sinMovimiento = useReducedMotion();
+  return (
+    <Animated.Text
+      pointerEvents="none"
+      style={[
+        estilos.flotante,
+        { color },
+        {
+          animationName: sinMovimiento ? SOLO_DESVANECER : SUBIR_Y_DESVANECER,
+          animationDuration: 1100,
+          animationTimingFunction: 'ease-out',
+          animationFillMode: 'forwards',
+        },
+      ]}
+    >
+      {texto}
+    </Animated.Text>
+  );
+}
 
 function TarjetaMision({ mision, tipo, hecha, paraTi, onCompletar, onBorrar }) {
   const area = AREAS[mision.area];
   const premio = RECOMPENSAS[tipo === 'semanal' ? 'semanal' : 'diaria'];
+  const [recienHecha, setRecienHecha] = useState(false);
+
+  const completar = () => {
+    vibrarExito(); // mismo momento que el cambio en pantalla
+    setRecienHecha(true);
+    onCompletar();
+  };
+
   return (
     <Tarjeta style={[estilos.mision, hecha && { opacity: 0.55 }]}>
+      {recienHecha && (
+        <RecompensaFlotante texto={`+${premio.barra} ${area.emoji}  +${premio.monedas} 🪙`} color={area.color} />
+      )}
       <View style={[estilos.icono, { backgroundColor: area.color + '22' }]}>
         <Text style={{ fontSize: 24 }}>{area.emoji}</Text>
       </View>
@@ -27,13 +71,13 @@ function TarjetaMision({ mision, tipo, hecha, paraTi, onCompletar, onBorrar }) {
           </Pressable>
         )}
       </View>
-      <Pressable
+      <Presionable
         disabled={hecha}
-        onPress={onCompletar}
-        style={({ pressed }) => [estilos.check, hecha && estilos.checkHecho, pressed && { transform: [{ scale: 0.92 }] }]}
+        onPress={completar}
+        style={[estilos.check, hecha && estilos.checkHecho]}
       >
         <Text style={[estilos.checkTexto, hecha && { color: '#fff' }]}>{hecha ? '✓' : '¡Hecho!'}</Text>
-      </Pressable>
+      </Presionable>
     </Tarjeta>
   );
 }
@@ -195,6 +239,14 @@ const estilos = StyleSheet.create({
   },
   checkHecho: { backgroundColor: COLORES.exito },
   checkTexto: { fontWeight: '800', color: COLORES.primario, fontSize: 13 },
+  flotante: {
+    position: 'absolute',
+    right: 14,
+    top: 4,
+    zIndex: 5,
+    fontSize: 14,
+    fontWeight: '900',
+  },
   borrar: { fontSize: 12, color: COLORES.textoSuave, fontWeight: '700', marginTop: 6 },
   ayuda: { color: COLORES.textoSuave, fontSize: 13, marginBottom: 12, lineHeight: 18 },
   formTitulo: { fontSize: 16, fontWeight: '800', color: COLORES.texto, marginBottom: 10 },

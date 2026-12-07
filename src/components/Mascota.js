@@ -1,7 +1,7 @@
 // Dibuja a la mascota por capas (cola → cuerpo → orejas → cabeza → cara → accesorio).
 // Lienzo de 120 x 120. Cuando está feliz, da saltitos.
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform } from 'react-native';
+import React from 'react';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { MASCOTAS_POR_ID } from '../data/mascotas';
 
@@ -283,31 +283,31 @@ function Dibujo({ especie, animo, accesorio, alto }) {
   );
 }
 
-export default function Mascota({ especie, animo = 'feliz', accesorio = null, alto = 110, saltar = true }) {
-  const salto = useRef(new Animated.Value(0)).current;
-  const feliz = animo === 'feliz' && saltar;
+// Saltito: sube rápido, cae, y descansa. Se repite cada 2 segundos.
+// Usamos porcentajes de la animación para meter la pausa dentro del mismo ciclo.
+const saltito = (altura) => ({
+  '0%': { transform: [{ translateY: 0 }] },
+  '13%': { transform: [{ translateY: -altura }] },
+  '26%': { transform: [{ translateY: 0 }] },
+  '100%': { transform: [{ translateY: 0 }] },
+});
 
-  useEffect(() => {
-    if (!feliz) {
-      salto.setValue(0);
-      return;
-    }
-    // Saltito que se repite: sube, baja y descansa un momento.
-    const bucle = Animated.loop(
-      Animated.sequence([
-        Animated.timing(salto, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
-        Animated.timing(salto, { toValue: 0, duration: 260, easing: Easing.in(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
-        Animated.delay(1400),
-      ])
-    );
-    bucle.start();
-    return () => bucle.stop();
-  }, [feliz]);
+export default function Mascota({ especie, animo = 'feliz', accesorio = null, alto = 110, saltar = true }) {
+  const sinMovimiento = useReducedMotion();
+  const salta = animo === 'feliz' && saltar && !sinMovimiento;
 
   if (!MASCOTAS_POR_ID[especie]) return null;
-  const translateY = salto.interpolate({ inputRange: [0, 1], outputRange: [0, -alto * 0.12] });
   return (
-    <Animated.View style={{ transform: [{ translateY }] }}>
+    <Animated.View
+      style={
+        salta && {
+          animationName: saltito(Math.round(alto * 0.12)),
+          animationDuration: 2000,
+          animationIterationCount: 'infinite',
+          animationTimingFunction: 'ease-in-out',
+        }
+      }
+    >
       <Dibujo especie={especie} animo={animo} accesorio={accesorio} alto={alto} />
     </Animated.View>
   );

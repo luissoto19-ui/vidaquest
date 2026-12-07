@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Mascota from './Mascota';
-import { BarraProgreso, Boton, Chip, Tarjeta } from './UI';
+import { BarraProgreso, Boton, Chip, Presionable, Tarjeta } from './UI';
+import { vibrarExito, vibrarSeleccion } from '../utils/vibrar';
 import { LOGROS } from '../data/logros';
 import {
   ACCESORIOS_MASCOTA,
@@ -42,7 +43,7 @@ function MascotaActiva() {
             placeholderTextColor={COLORES.textoSuave}
           />
           <Text style={estilos.nivel}>Nivel {nivel}</Text>
-          <BarraProgreso valor={(xpEnNivel / XP_MASCOTA_POR_NIVEL) * 100} alto={6} color={COLORES.oro} />
+          <BarraProgreso valor={(xpEnNivel / XP_MASCOTA_POR_NIVEL) * 100} alto={6} color={COLORES.oro} id={`mascota_${id}`} />
           <Text style={estilos.ayuda}>{TEXTO_ANIMO_MASCOTA[animo]}</Text>
         </View>
       </View>
@@ -98,6 +99,7 @@ export default function PanelMascotas() {
               titulo="Adoptar"
               deshabilitado={estado.monedas < infoVista.precio}
               onPress={() => {
+                vibrarExito();
                 comprarMascota(vista);
                 setVista(null);
               }}
@@ -119,12 +121,13 @@ export default function PanelMascotas() {
           const tiene = !!estado.mascotas[m.id];
           const activa = estado.mascotaActiva === m.id;
           return (
-            <Pressable
+            <Presionable
               key={m.id}
               style={[estilos.item, activa && estilos.itemActiva, vista === m.id && estilos.itemViendo]}
               onPress={() => {
                 if (tiene) {
                   setVista(null);
+                  if (estado.mascotaActiva !== m.id) vibrarSeleccion();
                   activarMascota(m.id);
                 } else {
                   setVista(m.id);
@@ -140,7 +143,7 @@ export default function PanelMascotas() {
               <Text style={[estilos.itemPrecio, tiene && { color: COLORES.exito }]}>
                 {activa ? 'Contigo' : tiene ? 'Tuya' : m.logro ? '🔒 Logro' : `${m.precio} 🪙`}
               </Text>
-            </Pressable>
+            </Presionable>
           );
         })}
       </View>

@@ -44,7 +44,7 @@ export const LOGROS = [
     progreso: (e) => [min(calcularNivel(e.xp), 5), 5] },
   { id: 'imparable', emoji: '🦸', nombre: 'Imparable', descripcion: 'Completa 50 misiones', monedas: 150, item: 'acc_capa',
     progreso: (e) => [min(e.stats.total, 50), 50] },
-  { id: 'equilibrio', emoji: '⚖️', nombre: 'Vida equilibrada', descripcion: 'Ten las 4 barras arriba de 70', monedas: 150,
+  { id: 'equilibrio', emoji: '⚖️', nombre: 'Vida equilibrada', descripcion: 'Ten las 4 barras arriba de 70', monedas: 150, item: 'fondo_espacio',
     progreso: (e) => [min(barraMinima(e), 70), 70] },
   { id: 'coleccionista', emoji: '🧥', nombre: 'Coleccionista', descripcion: 'Compra 8 prendas', monedas: 100,
     progreso: (e) => [min(e.stats.compras, 8), 8] },

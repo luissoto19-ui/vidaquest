@@ -2,7 +2,8 @@
 // sombra → capa → pelo de atrás → piernas → pantalón → zapatos → brazos → camisa
 // → cabeza → cara → pelo → accesorio.
 // Todo está en un "lienzo" de 200 x 400 y se escala al tamaño que pidas.
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
 import { ITEMS_POR_ID } from '../data/tienda';
 
@@ -56,14 +57,24 @@ function PeloFrente({ estilo, color }) {
 }
 
 // ---------- Cara ----------
-function Cara({ animo }) {
+function Cara({ animo, parpadeo }) {
   const tinta = '#2D2638';
   return (
     <G>
-      <Circle cx="86" cy="70" r="4.5" fill={tinta} />
-      <Circle cx="114" cy="70" r="4.5" fill={tinta} />
-      <Circle cx="87.5" cy="68.5" r="1.4" fill="#fff" />
-      <Circle cx="115.5" cy="68.5" r="1.4" fill="#fff" />
+      {parpadeo ? (
+        // ojos cerrados un instante
+        <G>
+          <Path d="M81 71 Q86 74 91 71" stroke={tinta} strokeWidth="3" fill="none" strokeLinecap="round" />
+          <Path d="M109 71 Q114 74 119 71" stroke={tinta} strokeWidth="3" fill="none" strokeLinecap="round" />
+        </G>
+      ) : (
+        <G>
+          <Circle cx="86" cy="70" r="4.5" fill={tinta} />
+          <Circle cx="114" cy="70" r="4.5" fill={tinta} />
+          <Circle cx="87.5" cy="68.5" r="1.4" fill="#fff" />
+          <Circle cx="115.5" cy="68.5" r="1.4" fill="#fff" />
+        </G>
+      )}
       {animo === 'feliz' && (
         <G>
           <Path d="M86 86 Q100 100 114 86" stroke={tinta} strokeWidth="3.5" fill="none" strokeLinecap="round" />
@@ -261,7 +272,63 @@ function Accesorio({ estilo, color }) {
 }
 
 // ---------- Personaje completo ----------
-export default function Personaje({ apariencia, animo = 'feliz', alto = 320 }) {
+// Respiración: el cuerpo se estira apenas un 1.2% hacia arriba (desde los pies) y regresa.
+// Es tan sutil que no distrae, pero hace que el personaje se sienta vivo.
+const RESPIRAR = {
+  from: { transform: [{ scaleY: 1 }] },
+  to: { transform: [{ scaleY: 1.012 }] },
+};
+
+// Parpadeo: cierra los ojos 140 ms cada 2.5 a 5.5 segundos (al azar, como una persona).
+function useParpadeo(activo) {
+  const [cerrado, setCerrado] = useState(false);
+  useEffect(() => {
+    if (!activo) return;
+    let espera;
+    let abrir;
+    const programar = () => {
+      espera = setTimeout(() => {
+        setCerrado(true);
+        abrir = setTimeout(() => {
+          setCerrado(false);
+          programar();
+        }, 140);
+      }, 2500 + Math.random() * 3000);
+    };
+    programar();
+    return () => {
+      clearTimeout(espera);
+      clearTimeout(abrir);
+    };
+  }, [activo]);
+  return cerrado;
+}
+
+// vivo = true solo en el personaje grande de Inicio: respira y parpadea.
+export default function Personaje({ apariencia, animo = 'feliz', alto = 320, vivo = false }) {
+  const sinMovimiento = useReducedMotion();
+  const parpadeo = useParpadeo(vivo && !sinMovimiento);
+  const respirar = vivo && !sinMovimiento;
+
+  return (
+    <Animated.View
+      style={
+        respirar && {
+          transformOrigin: 'bottom',
+          animationName: RESPIRAR,
+          animationDuration: 1800,
+          animationDirection: 'alternate',
+          animationIterationCount: 'infinite',
+          animationTimingFunction: 'ease-in-out',
+        }
+      }
+    >
+      <Dibujo apariencia={apariencia} animo={animo} alto={alto} parpadeo={parpadeo} />
+    </Animated.View>
+  );
+}
+
+function Dibujo({ apariencia, animo, alto, parpadeo }) {
   const { piel, colorPelo } = apariencia;
   const peinado = item(apariencia.peinado, 'pelo_corto').estilo;
   const camisa = item(apariencia.camisa, 'camisa_playera_azul');
@@ -294,7 +361,7 @@ export default function Personaje({ apariencia, animo = 'feliz', alto = 320 }) {
       <Circle cx="62" cy="72" r="8" fill={piel} />
       <Circle cx="138" cy="72" r="8" fill={piel} />
       <Circle cx="100" cy="68" r="38" fill={piel} />
-      <Cara animo={animo} />
+      <Cara animo={animo} parpadeo={parpadeo} />
       <PeloFrente estilo={peinado} color={colorPelo} />
 
       {acc && acc.estilo !== 'capa' && <Accesorio estilo={acc.estilo} color={acc.color} />}

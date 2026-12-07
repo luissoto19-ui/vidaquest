@@ -30,6 +30,7 @@ export const ESTADO_INICIAL = {
     pantalon: 'pant_jeans_azul',
     zapatos: 'zap_tenis_blancos',
     accesorio: null,
+    fondo: 'fondo_lila',
   },
   inventario: ITEMS_GRATIS,
   diarias: { fecha: null, ids: [], hechas: [] },
@@ -43,6 +44,7 @@ export const ESTADO_INICIAL = {
   ultimaVisita: null,
   notificacion: { activa: true, hora: 8, minuto: 0 },
   avisos: [], // mensajitos que aparecen arriba (logros, nivel, etc.)
+  celebracion: null, // nivel nuevo que se celebra a pantalla completa (no se guarda)
 };
 
 // Une lo guardado con el estado inicial (por si agregamos campos nuevos en el futuro).
@@ -62,6 +64,7 @@ function fusionar(g) {
     racha: { ...I.racha, ...g.racha },
     notificacion: { ...I.notificacion, ...g.notificacion },
     avisos: [],
+    celebracion: null,
   };
 }
 
@@ -120,7 +123,7 @@ export function ProveedorJuego({ children }) {
   // 2) Guardar automáticamente cada vez que algo cambia.
   useEffect(() => {
     if (cargando) return;
-    const { avisos, ...paraGuardar } = estado;
+    const { avisos, celebracion, ...paraGuardar } = estado;
     AsyncStorage.setItem(CLAVE_GUARDADO, JSON.stringify(paraGuardar)).catch(() => {});
   }, [estado, cargando]);
 
@@ -168,7 +171,8 @@ export function ProveedorJuego({ children }) {
 
       const xp = prev.xp + premio.xp;
       const avisos = [...prev.avisos];
-      if (calcularNivel(xp) > calcularNivel(prev.xp)) avisos.push(`⭐ ¡Subiste al nivel ${calcularNivel(xp)}!`);
+      // Subir de nivel se celebra a pantalla completa (ver src/components/Celebracion.js)
+      const celebracion = calcularNivel(xp) > calcularNivel(prev.xp) ? calcularNivel(xp) : prev.celebracion;
 
       // La mascota activa también gana experiencia y sube de nivel contigo.
       let mascotas = prev.mascotas;
@@ -191,6 +195,7 @@ export function ProveedorJuego({ children }) {
         racha: { dias, ultimoDia: fecha, mejor: Math.max(prev.racha.mejor || 0, dias) },
         mascotas,
         avisos,
+        celebracion,
       });
     });
   }, []);
@@ -295,6 +300,10 @@ export function ProveedorJuego({ children }) {
     setEstado((prev) => ({ ...prev, avisos: prev.avisos.slice(1) }));
   }, []);
 
+  const cerrarCelebracion = useCallback(() => {
+    setEstado((prev) => ({ ...prev, celebracion: null }));
+  }, []);
+
   const reiniciar = useCallback(() => {
     cancelarFrases();
     setEstado(ESTADO_INICIAL);
@@ -318,6 +327,7 @@ export function ProveedorJuego({ children }) {
     actualizarFoda,
     cambiarNotificacion,
     quitarAviso,
+    cerrarCelebracion,
     reiniciar,
   };
   return <JuegoContext.Provider value={valor}>{children}</JuegoContext.Provider>;

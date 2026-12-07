@@ -2,6 +2,7 @@
 // Cada vez que cambia "disparo", se lanza una lluvia nueva.
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 const COLORES = ['#6C4CF1', '#FF5C8A', '#F5B700', '#2ECC71', '#3D8BFF', '#FF8A3D'];
 const CANTIDAD = 45;
@@ -79,7 +80,10 @@ function Lluvia() {
 }
 
 export default function Confeti({ disparo }) {
-  if (!disparo) return null;
+  // Si la persona pidió "reducir movimiento" en su celular, no lanzamos confeti
+  // (el "+6" y el cambio de color ya avisan que la misión se completó).
+  const sinMovimiento = useReducedMotion();
+  if (!disparo || sinMovimiento) return null;
   // La "key" distinta hace que React cree una lluvia nueva en cada disparo.
   return <Lluvia key={disparo} />;
 }

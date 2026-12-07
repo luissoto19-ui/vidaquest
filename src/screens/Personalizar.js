@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Personaje from '../components/Personaje';
-import { Boton, Chip, Tarjeta, Titulo } from '../components/UI';
+import { Boton, Presionable, Tarjeta, Titulo } from '../components/UI';
 import { LOGROS } from '../data/logros';
 import { CATEGORIAS, COLORES_PELO, ITEMS, ITEMS_POR_ID, PIELES } from '../data/tienda';
 import { useJuego } from '../estado/JuegoContext';
@@ -12,8 +12,16 @@ import { Muestras } from './Bienvenida';
 import Mascota from '../components/Mascota';
 import PanelMascotas from '../components/PanelMascotas';
 import { calcularAnimoMascota } from '../utils/juego';
+import Escenario from '../components/Escenario';
+import { vibrarExito, vibrarSeleccion } from '../utils/vibrar';
 
-const PESTANAS = ['mascotas', 'peinado', 'camisa', 'pantalon', 'zapatos', 'accesorio', 'colores'];
+const PESTANAS = ['mascotas', 'peinado', 'camisa', 'pantalon', 'zapatos', 'accesorio', 'fondo', 'colores'];
+// Pestañas que no son una categoría de ropa
+const INFO_PESTANA = {
+  mascotas: { emoji: '🐾', nombre: 'Mascotas' },
+  colores: { emoji: '🎨', nombre: 'Colores' },
+};
+
 const nombreLogro = (id) => LOGROS.find((l) => l.id === id)?.nombre;
 
 export default function Personalizar() {
@@ -36,6 +44,7 @@ export default function Personalizar() {
     }
     if (inventario.includes(item.id)) {
       setSeleccion(null);
+      if (apariencia[item.categoria] !== item.id) vibrarSeleccion();
       cambiarApariencia(item.categoria, item.id);
     } else {
       setSeleccion(item.id);
@@ -54,6 +63,7 @@ export default function Personalizar() {
       </View>
 
       <View style={estilos.escenario}>
+        <Escenario id={vista.fondo} />
         <Personaje apariencia={vista} animo={calcularAnimo(estado.barras)} alto={220} />
         {mascota && (
           <View style={estilos.mascota}>
@@ -79,6 +89,7 @@ export default function Personalizar() {
               titulo="Comprar"
               deshabilitado={monedas < itemVista.precio}
               onPress={() => {
+                vibrarExito();
                 comprar(itemVista.id);
                 setSeleccion(null);
               }}
@@ -91,21 +102,28 @@ export default function Personalizar() {
         </Tarjeta>
       )}
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.pestanas} contentContainerStyle={{ paddingHorizontal: 18 }}>
-        {PESTANAS.map((p) => (
-          <Chip
-            key={p}
-            texto={
-              p === 'colores' ? '🎨 Piel y pelo' : p === 'mascotas' ? '🐾 Mascotas' : `${CATEGORIAS[p].emoji} ${CATEGORIAS[p].nombre}`
-            }
-            activo={pestana === p}
-            onPress={() => {
-              setPestana(p);
-              setSeleccion(null);
-            }}
-          />
-        ))}
-      </ScrollView>
+      {/* Todas las pestañas a la vista, en una cuadrícula de 2 filas (nada queda escondido) */}
+      <View style={estilos.pestanas}>
+        {PESTANAS.map((p) => {
+          const info = INFO_PESTANA[p] || CATEGORIAS[p];
+          const activa = pestana === p;
+          return (
+            <Presionable
+              key={p}
+              style={[estilos.pestana, activa && estilos.pestanaActiva]}
+              onPress={() => {
+                setPestana(p);
+                setSeleccion(null);
+              }}
+            >
+              <Text style={estilos.pestanaEmoji}>{info.emoji}</Text>
+              <Text style={[estilos.pestanaTexto, activa && { color: '#fff' }]} numberOfLines={1}>
+                {info.nombre}
+              </Text>
+            </Presionable>
+          );
+        })}
+      </View>
 
       <ScrollView contentContainerStyle={estilos.rejilla}>
         {pestana === 'mascotas' ? (
@@ -120,36 +138,42 @@ export default function Personalizar() {
         ) : (
           <>
             {pestana === 'accesorio' && (
-              <Pressable style={[estilos.item, !apariencia.accesorio && estilos.itemPuesto]} onPress={() => tocar(null)}>
+              <Presionable style={[estilos.item, !apariencia.accesorio && estilos.itemPuesto]} onPress={() => tocar(null)}>
                 <Text style={{ fontSize: 34, marginVertical: 22 }}>🚫</Text>
                 <Text style={estilos.itemNombre}>Ninguno</Text>
-              </Pressable>
+              </Presionable>
             )}
             {items.map((item) => {
               const tiene = inventario.includes(item.id);
               const puesto = apariencia[item.categoria] === item.id;
               return (
-                <Pressable
+                <Presionable
                   key={item.id}
                   style={[estilos.item, puesto && estilos.itemPuesto, seleccion === item.id && estilos.itemViendo]}
                   onPress={() => tocar(item)}
                 >
-                  <Personaje
-                    apariencia={{
-                      ...apariencia,
-                      [item.categoria]: item.id,
-                      // en peinados quitamos el accesorio para que la gorra no tape el pelo
-                      ...(item.categoria === 'peinado' ? { accesorio: null } : {}),
-                    }}
-                    alto={90}
-                  />
+                  {item.categoria === 'fondo' ? (
+                    <View style={estilos.miniFondo}>
+                      <Escenario id={item.id} />
+                    </View>
+                  ) : (
+                    <Personaje
+                      apariencia={{
+                        ...apariencia,
+                        [item.categoria]: item.id,
+                        // en peinados quitamos el accesorio para que la gorra no tape el pelo
+                        ...(item.categoria === 'peinado' ? { accesorio: null } : {}),
+                      }}
+                      alto={90}
+                    />
+                  )}
                   <Text style={estilos.itemNombre} numberOfLines={1}>
                     {item.nombre}
                   </Text>
                   <Text style={[estilos.itemPrecio, tiene && { color: COLORES.exito }]}>
                     {puesto ? 'Puesto' : tiene ? 'Tuyo' : item.logro ? '🔒 Logro' : `${item.precio} 🪙`}
                   </Text>
-                </Pressable>
+                </Presionable>
               );
             })}
           </>
@@ -170,13 +194,33 @@ const estilos = StyleSheet.create({
     marginHorizontal: 18,
     marginTop: 10,
     paddingVertical: 8,
+    overflow: 'hidden', // para que el fondo respete las esquinas redondeadas
   },
+  miniFondo: { width: 84, height: 90, borderRadius: 12, overflow: 'hidden' },
   mascota: { position: 'absolute', right: 30, bottom: 10 },
   compra: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 18, marginTop: 10, marginBottom: 0, padding: 12 },
   compraNombre: { fontWeight: '800', fontSize: 16, color: COLORES.texto },
   compraInfo: { color: COLORES.textoSuave, fontSize: 13, marginTop: 2 },
-  // flexShrink 0: que la fila de pestañas no se aplaste cuando la pantalla es chica
-  pestanas: { flexGrow: 0, flexShrink: 0, marginTop: 12, marginBottom: 4 },
+  pestanas: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+    marginTop: 10,
+    rowGap: 6,
+  },
+  pestana: {
+    width: '23.5%',
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    paddingVertical: 6,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: COLORES.borde,
+  },
+  pestanaActiva: { backgroundColor: COLORES.primario, borderColor: COLORES.primario },
+  pestanaEmoji: { fontSize: 18 },
+  pestanaTexto: { fontSize: 11, fontWeight: '700', color: COLORES.texto, marginTop: 1 },
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, paddingBottom: 30 },
   item: {
     width: '30%',

@@ -8,6 +8,7 @@ import { fraseDelDia } from '../notificaciones';
 import { AREAS, COLORES, LISTA_AREAS } from '../tema';
 import { areaMasBaja, calcularAnimo, calcularAnimoMascota, calcularNivel, XP_POR_NIVEL, xpEnNivel } from '../utils/juego';
 import Mascota from '../components/Mascota';
+import Escenario from '../components/Escenario';
 import { nivelMascota } from '../data/mascotas';
 
 const TEXTO_ANIMO = {
@@ -35,7 +36,7 @@ export default function Inicio({ irA }) {
           <Text style={estilos.nombre}>{nombre}</Text>
           <Text style={estilos.nivel}>Nivel {calcularNivel(xp)}</Text>
           <View style={{ width: 140, marginTop: 4 }}>
-            <BarraProgreso valor={(xpEnNivel(xp) / XP_POR_NIVEL) * 100} alto={6} />
+            <BarraProgreso valor={(xpEnNivel(xp) / XP_POR_NIVEL) * 100} alto={6} id="xp" />
           </View>
         </View>
         <View style={estilos.pildora}>
@@ -48,7 +49,8 @@ export default function Inicio({ irA }) {
 
       {/* Personaje + botón de personalizar */}
       <View style={estilos.escenario}>
-        <Personaje apariencia={apariencia} animo={animo} alto={300} />
+        <Escenario id={apariencia.fondo} />
+        <Personaje apariencia={apariencia} animo={animo} alto={300} vivo />
         {mascota && (
           <Pressable style={estilos.mascota} onPress={() => irA('estilo')}>
             <Mascota
@@ -111,6 +113,7 @@ const estilos = StyleSheet.create({
     borderRadius: 28,
     paddingVertical: 14,
     marginVertical: 8,
+    overflow: 'hidden', // para que el fondo respete las esquinas redondeadas
   },
   mascota: { position: 'absolute', right: 14, bottom: 12, alignItems: 'center', maxWidth: 110 },
   mascotaNombre: {
